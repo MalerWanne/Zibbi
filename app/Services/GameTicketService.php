@@ -21,15 +21,17 @@ class GameTicketService
     {
         $ticket = Str::random(self::LENGTH);
 
-        DB::transaction(function () use ($user, $ticket): void {
-            GameTicket::where('user_id', $user->id)->orWhere('expires_at', '<', now())->delete();
+        // Bewusst ohne Transaktion: zwei gleichzeitige Aufrufe können sich so
+        // nicht gegenseitig blockieren. Schlimmstenfalls bleibt kurz ein
+        // zweites Ticket bestehen, das nach 60 Sekunden ohnehin verfällt.
+        GameTicket::where('expires_at', '<', now())->delete();
+        GameTicket::where('user_id', $user->id)->delete();
 
-            GameTicket::create([
-                'user_id' => $user->id,
-                'token_hash' => hash('sha256', $ticket),
-                'expires_at' => now()->addSeconds(self::TTL_SECONDS),
-            ]);
-        });
+        GameTicket::create([
+            'user_id' => $user->id,
+            'token_hash' => hash('sha256', $ticket),
+            'expires_at' => now()->addSeconds(self::TTL_SECONDS),
+        ]);
 
         return $ticket;
     }

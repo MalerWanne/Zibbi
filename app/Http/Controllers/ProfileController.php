@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -48,7 +49,12 @@ class ProfileController extends Controller
             'password' => 'Neues Passwort',
         ]);
 
-        $request->user()->update(['password' => $data['password']]);
+        // Neues Passwort und neuer "Eingeloggt bleiben"-Schlüssel: andere
+        // Geräte werden dadurch abgemeldet, dieses bleibt eingeloggt.
+        $request->user()->forceFill([
+            'password' => $data['password'],
+            'remember_token' => Str::random(60),
+        ])->save();
 
         return redirect()->route('profile.edit')->with('status', 'Dein Passwort wurde geändert.');
     }

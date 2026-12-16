@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Throwable;
 
 class PasswordResetController extends Controller
 {
@@ -22,13 +23,22 @@ class PasswordResetController extends Controller
     {
         $data = $request->validate(['email' => ['required', 'string', 'email', 'max:255']]);
 
-        // Gesperrte Konten bekommen keinen Link. Das Ergebnis wird absichtlich
-        // nicht ausgewertet: die Antwort ist für jede Adresse gleich, damit
-        // niemand herausfinden kann, welche E-Mails registriert sind.
-        Password::sendResetLink([
-            'email' => mb_strtolower($data['email']),
-            fn ($query) => $query->whereNull('banned_at'),
-        ]);
+        $email = mb_strtolower($data['email']);
+
+        // Der Versand läuft erst, nachdem die Antwort fertig ist, und Fehler
+        // werden nur protokolliert. So ist die Antwort für jede Adresse gleich
+        // schnell und gleich im Inhalt: niemand kann herausfinden, welche
+        // E-Mails registriert sind. Gesperrte Konten bekommen keinen Link.
+        defer(function () use ($email): void {
+            try {
+                Password::sendResetLink([
+                    'email' => $email,
+                    fn ($query) => $query->whereNull('banned_at'),
+                ]);
+            } catch (Throwable $e) {
+                report($e);
+            }
+        });
 
         return back()->with('status', __('passwords.sent'));
     }

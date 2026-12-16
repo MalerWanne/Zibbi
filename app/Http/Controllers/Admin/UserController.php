@@ -18,10 +18,12 @@ class UserController extends Controller
 
         $users = User::query()
             ->when($q !== '', function ($query) use ($q): void {
-                $like = '%'.addcslashes(mb_strtolower($q), '\\%_').'%';
+                // "!" als Escape-Zeichen: ein Backslash wäre auf MariaDB in
+                // einem SQL-Literal selbst ein Escape und ergäbe einen Syntaxfehler.
+                $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($q)).'%';
                 $query->where(fn ($inner) => $inner
-                    ->whereRaw("username_lower LIKE ? ESCAPE '\\'", [$like])
-                    ->orWhereRaw("email LIKE ? ESCAPE '\\'", [$like]));
+                    ->whereRaw("username_lower LIKE ? ESCAPE '!'", [$like])
+                    ->orWhereRaw("email LIKE ? ESCAPE '!'", [$like]));
             })
             ->orderBy('username_lower')
             ->paginate(25)

@@ -41,7 +41,11 @@ class LoginController extends Controller
 
         $user = User::where('username_lower', $login)->orWhere('email', $login)->first();
 
-        if ($user === null || ! Hash::check($data['password'], $user->password)) {
+        // Auch ohne Treffer wird ein Hash geprüft, damit die Antwortzeit nicht
+        // verrät, ob es den Namen gibt.
+        $passwordMatches = Hash::check($data['password'], $user?->password ?? self::dummyHash());
+
+        if ($user === null || ! $passwordMatches) {
             RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
 
             throw ValidationException::withMessages(['login' => __('auth.failed')]);
@@ -57,6 +61,13 @@ class LoginController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended(route('home'));
+    }
+
+    private static function dummyHash(): string
+    {
+        static $hash;
+
+        return $hash ??= Hash::make('kein-echtes-passwort');
     }
 
     public function destroy(Request $request): RedirectResponse

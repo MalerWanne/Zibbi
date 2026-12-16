@@ -21,7 +21,7 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/registrieren', [RegisterController::class, 'store'])->middleware('throttle:10,1');
 
     Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store']);
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:20,1');
 
     Route::get('/passwort-vergessen', [PasswordResetController::class, 'request'])->name('password.request');
     Route::post('/passwort-vergessen', [PasswordResetController::class, 'email'])

@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureAdmin::class,
             'game.secret' => VerifyGameServerSecret::class,
         ]);
+        // Meldet alle anderen Sitzungen ab, sobald sich das Passwort ändert.
+        $middleware->authenticateSessions();
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('home'));
     })
