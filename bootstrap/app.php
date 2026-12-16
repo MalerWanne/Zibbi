@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\LogoutBanned;
+use App\Http\Middleware\VerifyGameServerSecret;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,11 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
-            \App\Http\Middleware\LogoutBanned::class,
+            LogoutBanned::class,
         ]);
         $middleware->alias([
-            'admin' => \App\Http\Middleware\EnsureAdmin::class,
-            'game.secret' => \App\Http\Middleware\VerifyGameServerSecret::class,
+            'admin' => EnsureAdmin::class,
+            'game.secret' => VerifyGameServerSecret::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('home'));

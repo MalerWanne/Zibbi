@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class RegisterTest extends TestCase
@@ -47,7 +48,7 @@ class RegisterTest extends TestCase
         ];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('invalidUsernames')]
+    #[DataProvider('invalidUsernames')]
     public function test_invalid_usernames_are_rejected(string $username): void
     {
         $this->post('/registrieren', $this->payload(['username' => $username]))

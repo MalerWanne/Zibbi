@@ -9,20 +9,24 @@ oder Clients werden nicht verwendet.
 
 ## Stand
 
-Das Projekt ist im Aufbau. Abgehakt ist, was fertig und getestet ist.
+Abgehakt ist, was fertig ist und von automatischen Tests abgedeckt wird.
 
 **Etappe 1 – Website**
 
-- [ ] Laravel-Grundgerüst
-- [ ] Registrierung, Login, Logout
-- [ ] Passwort vergessen (Link per E-Mail)
-- [ ] Startseite mit News und Online-Zähler
-- [ ] Profil mit Motto und Avatar-Vorschau
-- [ ] News
-- [ ] Rangliste
-- [ ] Admin-Bereich (News, Nutzer sperren, Ränge)
-- [ ] Login-Ticket für den Spielserver
-- [ ] Eigenes Pixel-Design
+- [x] Laravel-Grundgerüst
+- [x] Registrierung, Login, Logout
+- [x] Passwort vergessen (Link per E-Mail) und Passwort ändern
+- [x] Startseite mit News und Online-Zähler
+- [x] Profil mit Motto und Avatar-Vorschau
+- [x] News
+- [x] Rangliste
+- [x] Admin-Bereich (News, Nutzer sperren, Ränge)
+- [x] Login-Ticket für den Spielserver
+- [x] Eigenes Pixel-Design
+- [ ] Auf dem Webspace eingerichtet und mit echtem E-Mail-Versand geprüft
+
+Online-Zähler und Punkte bleiben bei 0, bis der Spielserver aus Etappe 2 sie
+füllt.
 
 **Etappe 2 – Spielwelt**
 
@@ -68,7 +72,9 @@ php artisan migrate
 php artisan serve
 ```
 
-Die Seite ist danach unter <http://localhost:8000> erreichbar. E-Mails (zum
+Die Seite ist danach unter <http://localhost:8000> erreichbar. Mit
+`php artisan migrate --seed` entsteht zusätzlich ein Test-Admin (`Admin` /
+`password`). Diesen Befehl nie auf dem echten Server ausführen. E-Mails (zum
 Beispiel der Link für „Passwort vergessen“) landen in der Entwicklung in
 `storage/logs/laravel.log`, solange `MAIL_MAILER=log` gesetzt ist.
 
@@ -185,6 +191,11 @@ Antwort bei gültigem Ticket:
 - Passwort: mindestens 8 Zeichen.
 - Ränge: Mitglied, Moderator, Admin. Nur Admins sehen den Admin-Bereich.
 - Gesperrte Nutzer können sich nicht anmelden.
+
+## Schrift
+
+Die Pixel-Schrift „Jersey 10“ liegt unter `public/fonts/` und steht unter der
+SIL Open Font License 1.1 (siehe `public/fonts/LICENSE-Jersey10.txt`).
 
 ## Rechtliches
 

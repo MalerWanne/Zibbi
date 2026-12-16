@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -71,7 +73,7 @@ class ProfileTest extends TestCase
         return [['rot'], ['#fff'], ['#gggggg'], ['ff8800'], ['#ff8800;background:url(x)'], ['']];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('invalidColors')]
+    #[DataProvider('invalidColors')]
     public function test_avatar_color_must_be_hex(string $color): void
     {
         $user = User::factory()->create();
@@ -126,6 +128,6 @@ class ProfileTest extends TestCase
             'password_confirmation' => 'neuesPasswort1',
         ])->assertSessionHasNoErrors();
 
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('neuesPasswort1', $user->fresh()->password));
+        $this->assertTrue(Hash::check('neuesPasswort1', $user->fresh()->password));
     }
 }

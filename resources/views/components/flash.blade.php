@@ -1,7 +1,8 @@
 @if (session('status'))
     <div class="flash flash--ok" role="status">{{ session('status') }}</div>
 @endif
-@if ($errors->any())
+{{-- Auf Fehlerseiten ohne Sitzung gibt es kein $errors. --}}
+@if (isset($errors) && $errors->any())
     <div class="flash flash--error" role="alert">
         <ul>
             @foreach ($errors->all() as $error)
