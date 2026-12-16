@@ -13,10 +13,16 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('username', 20)->unique();
+            $table->string('username_lower', 20)->unique();
             $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('motto', 80)->default('');
+            $table->string('avatar_color', 7)->default('#4fc3f7');
+            $table->string('rank', 20)->default('member')->index();
+            $table->unsignedInteger('points')->default(0)->index();
+            $table->boolean('online')->default(false)->index();
+            $table->timestamp('banned_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

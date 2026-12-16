@@ -8,18 +8,15 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Nur für die lokale Entwicklung: ein Admin zum Ausprobieren.
+        User::factory()->admin()->create([
+            'username' => 'Admin',
+            'email' => 'admin@example.com',
         ]);
     }
 }
